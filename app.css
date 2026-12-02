@@ -226,3 +226,5 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   font-weight: var(--font-weight-light); /* Weave token value 500 = Medium */
   letter-spacing: 0;
 }
+/* Action labels keep the smaller Figma label size (12px / 1.2) with the same Medium weight as the menu items. */
+.hero .rail span { font-size: var(--font-size-fixed-medium); line-height: 1.2; }
