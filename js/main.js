@@ -33,8 +33,11 @@ let Scene3DClass = null;
 /* ------------------------------------------------------------------ theme */
 function setTheme(t) {
   state.theme = t;
-  document.body.classList.remove("theme-lg", "theme-db", "theme-dg");
-  document.body.classList.add(`theme-${t}`);
+  // Weave CSS variables: LG = gray/light (default :root), DG = gray/dark, DB = blue/dark.
+  for (const el of [pinMenu, lpMenu, markups]) {
+    if (t === "lg") { el.removeAttribute("data-color-mode"); el.removeAttribute("data-theme"); }
+    else { el.dataset.colorMode = "dark"; if (t === "db") el.dataset.theme = "weave-blue"; else el.removeAttribute("data-theme"); }
+  }
   $$(".seg button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.theme === t)));
   try { localStorage.setItem("mm-theme", t); } catch {}
   positionMenus();
