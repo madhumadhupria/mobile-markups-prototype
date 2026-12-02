@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <meta name="theme-color" content="#1f1f1f">
   <title>Markups mobile prototype</title>
-  <link rel="stylesheet" href="weave-tokens.css?v=10">
-  <link rel="stylesheet" href="app.css?v=10">
+  <link rel="stylesheet" href="weave-tokens.css?v=15">
+  <link rel="stylesheet" href="app.css?v=15">
   <script type="importmap">
   { "imports": {
       "three": "https://unpkg.com/three@0.161.0/build/three.module.js",
@@ -87,6 +87,19 @@
         <button class="ibtn" id="markupsClose" aria-label="Close markups"><span class="ico" style="--src:url(assets/icons/mk-caret-up.svg)"></span></button>
       </aside>
 
+      <!-- Shapes sub-toolbar (long-press the shapes tool) -->
+      <div class="subbar surface" id="subbar" role="toolbar" aria-label="Shapes" aria-orientation="horizontal">
+        <button class="ibtn" data-sub="star" aria-label="Favourite" aria-pressed="false"><span class="ico" style="--src:url(assets/icons/sub-star.svg)"></span></button>
+        <hr class="vr">
+        <button class="ibtn" data-sub="measure" aria-label="Measure distance" aria-pressed="false"><span class="ico" style="--src:url(assets/icons/sub-measure.svg)"></span></button>
+        <button class="ibtn" data-sub="loose" aria-label="Loose line" aria-pressed="false"><span class="ico" style="--src:url(assets/icons/sub-loose.svg)"></span></button>
+        <button class="ibtn" data-sub="freeform" aria-label="Freeform area" aria-pressed="false"><span class="ico" style="--src:url(assets/icons/sub-freeform.svg)"></span></button>
+        <button class="ibtn" data-sub="polygon" aria-label="Polygon area" aria-pressed="false"><span class="ico" style="--src:url(assets/icons/sub-polygon.svg)"></span></button>
+        <button class="ibtn" data-sub="rect" aria-label="Rectangle area" aria-pressed="false"><span class="ico" style="--src:url(assets/icons/sub-rect.svg)"></span></button>
+        <hr class="vr">
+        <button class="ibtn" data-sub="ruler" aria-label="Calibrate scale" aria-pressed="false"><span class="ico" style="--src:url(assets/icons/sub-ruler.svg)"></span></button>
+      </div>
+
       <!-- Bottom toolbar: always starts collapsed -->
       <div class="dock" id="dock" data-open="false">
         <button class="collapse-btn" id="expandBtn" aria-label="Open toolbar" aria-expanded="false"><span class="ico chrome" style="--src:url(assets/icons/chevron-left.svg)"></span></button>
@@ -104,6 +117,6 @@
       <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastUndo" hidden>Undo</button></div>
     </main>
   </div>
-  <script type="module" src="js/main.js?v=10"></script>
+  <script type="module" src="js/main.js?v=15"></script>
 </body>
 </html>
