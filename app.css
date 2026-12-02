@@ -165,8 +165,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 /* Markups toolbar (right aligned, themed) */
 .markups {
-  position: absolute; right: 8px; top: 84px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 7; width: 54px; padding: 8px 4px;
-  display: none; flex-direction: column; gap: 0; overflow-y: auto; scrollbar-width: none; max-height: calc(100% - 96px);
+  position: absolute; right: 16px; top: 84px; z-index: 7; width: 54px; padding: 8px 4px;
+  display: none; flex-direction: column; gap: 0; overflow-y: auto; scrollbar-width: none; max-height: calc(100% - 84px - 86px - env(safe-area-inset-bottom)); /* stays clear of the collapsed toolbar button */
 }
 .markups::-webkit-scrollbar { display: none; }
 .markups.show { display: flex; animation: slide-in 0.2s ease-out; }
@@ -199,17 +199,13 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   .mode-switch { top: 12px; }
 }
 @media (min-width: 768px) {
-  .markups { top: 96px; right: 16px; }
+  .markups { top: 96px; right: 24px; max-height: calc(100% - 96px - 94px); }
   .dock { right: 24px; bottom: 24px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
-/* Collapsed toolbar button steps left while the markups toolbar is open */
-.dock { transition: right 0.2s; }
-.dock[data-shift="true"] { right: 78px; }
-@media (min-width: 768px) { .dock[data-shift="true"] { right: 86px; } }
 
 [hidden] { display: none !important; }
 

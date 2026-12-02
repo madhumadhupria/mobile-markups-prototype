@@ -399,7 +399,7 @@ function update3dPins() {
 async function ensure3D() {
   if (scene3d) return true;
   try {
-    const mod = await import("./scene3d.js?v=9");
+    const mod = await import("./scene3d.js?v=10");
     Scene3DClass = mod.Scene3D;
     const sc = new Scene3DClass(view3d, update3dPins);
     await sc.load();
@@ -448,12 +448,10 @@ $("#collapseBtn").addEventListener("click", () => setDock(false));
 function openMarkups() {
   setDock(false);
   markups.classList.add("show");
-  dock.dataset.shift = "true";
   select(null);
 }
 function closeMarkups() {
   markups.classList.remove("show");
-  dock.dataset.shift = "false";
 }
 $("#markupsTool").addEventListener("click", openMarkups);
 $("#markupsClose").addEventListener("click", closeMarkups);
