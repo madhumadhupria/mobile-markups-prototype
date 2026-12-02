@@ -399,7 +399,7 @@ function update3dPins() {
 async function ensure3D() {
   if (scene3d) return true;
   try {
-    const mod = await import("./scene3d.js?v=8");
+    const mod = await import("./scene3d.js?v=9");
     Scene3DClass = mod.Scene3D;
     const sc = new Scene3DClass(view3d, update3dPins);
     await sc.load();
