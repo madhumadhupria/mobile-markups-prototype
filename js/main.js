@@ -29,7 +29,6 @@ const state = {
 
 let scene3d = null;
 let Scene3DClass = null;
-let DEFAULT_3D = [4.11, 1.9, -1];
 
 /* ------------------------------------------------------------------ theme */
 function setTheme(t) {
@@ -64,7 +63,7 @@ function makePin(extra) {
   return { id: state.nextId++, ...extra };
 }
 state.pins.push(makePin({ mode: "2d", ...DEFAULT_2D }));
-state.pins.push(makePin({ mode: "3d", p: DEFAULT_3D, n: [1, 0, 0] }));
+state.pins.push(makePin({ mode: "3d", p: null, n: [0, 0, 1] })); // placed on the facade once the building loads
 
 function pinEl(pin) {
   const el = document.createElement("button");
@@ -94,7 +93,7 @@ function renderPins() {
       el.style.top = `${pin.y * 100}%`;
       sheet.appendChild(el);
     } else {
-      pins3dLayer.appendChild(el);
+      if (pin.p) pins3dLayer.appendChild(el);
     }
   }
   applySelection();
@@ -162,7 +161,7 @@ function offsetPin(pin) {
     const W = view2d.clientWidth;
     return { x: Math.min(pin.x + 28 / (z * W), 0.99), y: pin.y };
   }
-  const horiz = Math.abs(pin.n[0]) > 0.5 ? [0, 0, 0.8] : [0.8, 0, 0];
+  const horiz = Math.abs(pin.n[0]) > 0.5 ? [0, 0, 8] : [8, 0, 0];
   return { p: pin.p.map((v, i) => v + horiz[i]) };
 }
 
@@ -382,7 +381,7 @@ function pinScribblePos() {
 function update3dPins() {
   if (!scene3d || state.mode !== "3d") return;
   for (const pin of state.pins) {
-    if (pin.mode !== "3d") continue;
+    if (pin.mode !== "3d" || !pin.p) continue;
     const el = $(`.pin[data-id="${pin.id}"]`, pins3dLayer);
     if (!el) continue;
     const s = scene3d.project(pin.p, pin.n);
@@ -399,8 +398,16 @@ async function ensure3D() {
   try {
     const mod = await import("./scene3d.js");
     Scene3DClass = mod.Scene3D;
-    DEFAULT_3D = mod.DEFAULT_PIN;
-    scene3d = new Scene3DClass(view3d, update3dPins);
+    const sc = new Scene3DClass(view3d, update3dPins);
+    await sc.load();
+    for (const pin of state.pins) {
+      if (pin.mode === "3d" && !pin.p) {
+        const h = sc.defaultPin();
+        if (h) { pin.p = h.point; pin.n = h.normal; }
+      }
+    }
+    scene3d = sc;
+    renderPins();
     return true;
   } catch (err) {
     console.error(err);

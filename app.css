@@ -64,6 +64,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* ---------- Stage ---------- */
 .stage { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #bbb; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .view { position: absolute; inset: 0; }
+#view3d { background: linear-gradient(#f4f5f7 0%, #dfe2e6 60%, #cfd3d8 100%); }
 .stage[data-mode="2d"] #view3d { visibility: hidden; }
 .stage[data-mode="3d"] #view2d { visibility: hidden; }
 #view2d { overflow: hidden; background: #fff; cursor: grab; }
