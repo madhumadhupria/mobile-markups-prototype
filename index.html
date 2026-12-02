@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#1f1f1f">
+  <title>Markups mobile prototype</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="app.css">
+  <script type="importmap">
+  { "imports": {
+      "three": "https://unpkg.com/three@0.161.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.161.0/examples/jsm/"
+  } }
+  </script>
+</head>
+<body class="theme-dg">
+  <div class="app">
+    <div class="theme-strip" role="tablist" aria-label="Theme">
+      <span class="label">Theme</span>
+      <div class="seg">
+        <button role="tab" data-theme="lg" aria-selected="false">LG</button>
+        <button role="tab" data-theme="db" aria-selected="false">DB</button>
+        <button role="tab" data-theme="dg" aria-selected="true">DG</button>
+      </div>
+    </div>
+
+    <header class="navbar theme-lg">
+      <button class="nav-back" aria-label="Back to files">
+        <span class="ico" style="--src:url(assets/icons/nav-back.svg);background-color:var(--adsk-blue-700)"></span>Files
+      </button>
+      <div class="nav-title"><b>Hospital building.rvt</b><span id="sheetName">M-2 – 1st &amp; 2nd Floor HVAC</span></div>
+      <div class="nav-right">
+        <button class="nav-btn" id="navFilter" aria-label="Filter"><span class="ico chrome" style="--src:url(assets/icons/nav-filter.svg)"></span></button>
+        <button class="nav-btn" id="navLayers" aria-label="Layers" hidden>
+          <span class="layers"><span class="ico chrome" style="--src:url(assets/icons/nav-layers.svg)"></span><span class="ico chrome eye" style="--src:url(assets/icons/nav-eye.svg)"></span></span>
+        </button>
+        <button class="nav-btn" aria-label="Sheets list"><span class="ico chrome" style="--src:url(assets/icons/nav-list.svg)"></span></button>
+      </div>
+    </header>
+
+    <main class="stage" id="stage" data-mode="2d">
+      <section class="view" id="view2d" aria-label="2D sheet">
+        <div class="sheet" id="sheet">
+          <img class="drawing" src="assets/sheet-2d.png" alt="1st and 2nd floor HVAC plan" draggable="false">
+          <img class="scribble" id="scribble" src="assets/pins/markup-scribble.svg" alt="">
+        </div>
+      </section>
+      <section class="view" id="view3d" aria-label="3D building"><div class="pins3d" id="pins3d"></div></section>
+
+      <button class="mode-switch" id="modeSwitch" aria-label="Switch to 3D">3D</button>
+
+      <!-- Pin contextual menu -->
+      <div class="menu surface" id="pinMenu" role="menu" aria-label="Issue actions" data-expanded="false">
+        <div class="hero">
+          <div class="rail"><button class="ibtn" data-act="info" role="menuitem" aria-label="Info"><span class="ico" style="--src:url(assets/icons/info.svg)"></span></button><span>Info</span></div>
+          <div class="rail"><button class="ibtn" data-act="edit" role="menuitem" aria-label="Edit"><span class="ico" style="--src:url(assets/icons/edit.svg)"></span></button><span>Edit</span></div>
+          <div class="rail"><button class="ibtn" data-act="delete" role="menuitem" aria-label="Delete"><span class="ico" style="--src:url(assets/icons/trash.svg)"></span></button><span>Delete</span></div>
+          <div class="rail"><button class="ibtn" id="moreBtn" data-act="more" role="menuitem" aria-label="More" aria-expanded="false" aria-haspopup="true"><span class="ico" style="--src:url(assets/icons/more.svg)"></span></button><span>More</span></div>
+        </div>
+        <div class="more-section">
+          <hr class="divider">
+          <div class="rows">
+            <button class="row" data-act="markups" role="menuitem"><span class="ico sm" style="--src:url(assets/icons/markups-sm.svg)"></span>Markups</button>
+            <button class="row" data-act="duplicate" role="menuitem"><span class="ico sm" style="--src:url(assets/icons/duplicate.svg)"></span>Duplicate</button>
+            <button class="row" data-act="copy" role="menuitem"><span class="ico sm" style="--src:url(assets/icons/copy.svg)"></span>Copy</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Long-press menu -->
+      <div class="menu lp-menu surface" id="lpMenu" role="menu" aria-label="Sheet actions">
+        <div class="rows">
+          <button class="row" data-act="isolate" role="menuitem"><span class="ico sm" style="--src:url(assets/icons/lp-isolate.svg)"></span>Isolate</button>
+          <button class="row" data-act="hide" role="menuitem"><span class="ico sm" style="--src:url(assets/icons/lp-hide.svg)"></span>Hide selected</button>
+          <button class="row" data-act="layers" role="menuitem"><span class="ico sm" style="--src:url(assets/icons/lp-eye.svg)"></span>Show all layers</button>
+          <button class="row" data-act="objects" role="menuitem"><span class="ico sm" style="--src:url(assets/icons/lp-eye.svg)"></span>Show all objects</button>
+          <button class="row" data-act="clear" role="menuitem"><span class="ico sm" style="--src:url(assets/icons/lp-clear.svg)"></span>Clear selection</button>
+          <button class="row" data-act="paste" role="menuitem"><span class="ico sm" style="--src:url(assets/icons/lp-paste.svg)"></span>Paste</button>
+        </div>
+        <hr class="divider">
+        <div class="rows"><button class="row" data-act="properties" role="menuitem"><span class="ico sm" style="--src:url(assets/icons/lp-properties.svg)"></span>Show properties</button></div>
+      </div>
+
+      <!-- Markups toolbar -->
+      <aside class="markups surface" id="markups" role="toolbar" aria-label="Markups" aria-orientation="vertical">
+        <div class="mk-head" aria-hidden="true"><span class="star" style="--src:url(assets/icons/mk-star.svg)"></span><i></i></div>
+        <button class="ibtn" data-tool="pencil" aria-label="Pencil" aria-pressed="false"><span class="ico" style="--src:url(assets/icons/mk-pencil.svg)"></span></button>
+        <button class="ibtn" data-tool="complete" aria-label="Complete" aria-pressed="false"><span class="ico" style="--src:url(assets/icons/mk-complete.svg)"></span><span class="hold" style="--src:url(assets/icons/mk-hold.svg)"></span></button>
+        <button class="ibtn" data-tool="callout" aria-label="Callout" aria-pressed="false"><span class="ico" style="--src:url(assets/icons/mk-callout.svg)"></span></button>
+        <button class="ibtn" data-tool="shape" aria-label="Shape" aria-pressed="false"><span class="ico" style="--src:url(assets/icons/mk-record.svg)"></span><span class="hold" style="--src:url(assets/icons/mk-hold.svg)"></span></button>
+        <hr class="hr">
+        <button class="ibtn" data-tool="signature" aria-label="Freehand" aria-pressed="false"><span class="ico" style="--src:url(assets/icons/mk-signature.svg)"></span></button>
+        <button class="ibtn" data-tool="photo" aria-label="Photo" aria-pressed="false"><span class="ico" style="--src:url(assets/icons/mk-photos.svg)"></span></button>
+        <button class="ibtn" data-tool="more" aria-label="More tools" aria-pressed="false"><span class="ico" style="--src:url(assets/icons/mk-more.svg)"></span></button>
+        <hr class="hr">
+        <button class="ibtn" data-tool="pointer" aria-label="Select" aria-pressed="true"><span class="ico" style="--src:url(assets/icons/mk-pointer.svg)"></span></button>
+        <button class="ibtn" data-tool="color" aria-label="Fill colour"><span class="swatch"></span></button>
+        <button class="ibtn" data-tool="undo" aria-label="Undo" data-momentary="true"><span class="ico" style="--src:url(assets/icons/mk-undo.svg)"></span></button>
+        <hr class="hr">
+        <button class="ibtn" id="markupsClose" aria-label="Close markups"><span class="ico" style="--src:url(assets/icons/mk-caret-up.svg)"></span></button>
+      </aside>
+
+      <!-- Bottom toolbar: always starts collapsed -->
+      <div class="dock" id="dock" data-open="false">
+        <button class="collapse-btn" id="expandBtn" aria-label="Open toolbar" aria-expanded="false"><span class="ico chrome" style="--src:url(assets/icons/chevron-left.svg)"></span></button>
+        <div class="toolbar" id="toolbar" role="toolbar" aria-label="Sheet tools">
+          <div class="tools">
+            <button class="tool" aria-label="Home"><span class="ico chrome" style="--src:url(assets/icons/tb-home.svg)"></span></button>
+            <button class="tool" id="markupsTool" aria-label="Markups"><span class="ico chrome" style="--src:url(assets/icons/tb-markup.svg)"></span></button>
+            <button class="tool" aria-label="Sections"><span class="ico chrome" style="--src:url(assets/icons/tb-section.svg)"></span></button>
+            <button class="tool" aria-label="Issues"><span class="ico chrome" style="--src:url(assets/icons/tb-check.svg)"></span></button>
+          </div>
+          <button class="tool close" id="collapseBtn" aria-label="Collapse toolbar"><span class="ico chrome" style="--src:url(assets/icons/tb-close.svg)"></span></button>
+        </div>
+      </div>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastUndo" hidden>Undo</button></div>
+    </main>
+  </div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
