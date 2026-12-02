@@ -423,9 +423,6 @@ async function setMode(mode) {
   stage.dataset.mode = mode;
   modeSwitch.textContent = mode === "2d" ? "3D" : "2D";
   modeSwitch.setAttribute("aria-label", mode === "2d" ? "Switch to 3D" : "Switch to 2D");
-  $("#sheetName").textContent = mode === "2d" ? "M-2 – 1st & 2nd Floor HVAC" : "3D-103 – Level 1 Lobby – Reception";
-  $("#navFilter").hidden = mode === "3d";
-  $("#navLayers").hidden = mode === "2d";
   if (mode === "3d") { scene3d.resize(); update3dPins(); }
 }
 modeSwitch.addEventListener("click", () => setMode(state.mode === "2d" ? "3d" : "2d"));
