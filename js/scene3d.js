@@ -8,6 +8,8 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
  */
 const CENTER = new THREE.Vector3(60, 30, -45);
 const RADIUS = 88;
+/** < 1 starts a little closer than a full fit, so the building fills the screen. */
+const FRAME_FACTOR = 0.82;
 const VIEW_DIR = new THREE.Vector3(140, 90, 205).normalize();
 
 async function loadBuilding() {
@@ -108,7 +110,7 @@ export class Scene3D {
   frame() {
     const vHalf = THREE.MathUtils.degToRad(this.camera.fov / 2);
     const hHalf = Math.atan(Math.tan(vHalf) * (this.camera.aspect || 1));
-    const dist = (RADIUS * 1.05) / Math.sin(Math.min(vHalf, hHalf));
+    const dist = (RADIUS * FRAME_FACTOR) / Math.sin(Math.min(vHalf, hHalf));
     this.controls.target.copy(CENTER);
     this.camera.position.copy(CENTER).addScaledVector(VIEW_DIR, dist);
     this.controls.update();
