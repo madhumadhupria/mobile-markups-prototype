@@ -7,6 +7,8 @@
   --charcoal-800: #4d4d4d;
   --charcoal-900: #3c3c3c;
   --chrome-surface-translucent: rgba(255, 255, 255, 0.98);
+  --outline-light: #828282; /* Figma: outline style - light */
+  --shadow-light: 0 0 12px 0 rgba(0, 0, 0, 0.2); /* Figma: Shadow style - light */
   --chrome-shadow: 0 0 2px rgba(12, 44, 84, 0.25), 0 4px 14px rgba(12, 44, 84, 0.15);
 }
 
@@ -213,3 +215,6 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 @media (min-width: 768px) { .dock[data-shift="true"] { right: 86px; } }
 
 [hidden] { display: none !important; }
+
+/* Light contextual menus use the Figma outline and shadow styles */
+.menu.surface:not([data-color-mode="dark"]) { border-color: var(--outline-light); box-shadow: var(--shadow-light); }
