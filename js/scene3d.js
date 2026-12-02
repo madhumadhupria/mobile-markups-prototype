@@ -7,10 +7,11 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
  * (units are feet, Y up, footprint 120 x 90 around x 0..120, z -90..0, roof at ~71).
  */
 const CENTER = new THREE.Vector3(60, 30, -45);
-const RADIUS = 88;
-/** < 1 starts a little closer than a full fit, so the building fills the screen. */
-const FRAME_FACTOR = 0.82;
-const VIEW_DIR = new THREE.Vector3(140, 90, 205).normalize();
+const START_TARGET = new THREE.Vector3(92, 48, 0);
+const START_DISTANCE = 76; // feet, at START_ASPECT
+const START_ASPECT = 0.787;
+const START_AZIMUTH = 28; // degrees to the right of the facade normal
+const START_ELEVATION = 8; // degrees above horizontal
 
 async function loadBuilding() {
   const base = new URL("../assets/", import.meta.url);
@@ -106,13 +107,19 @@ export class Scene3D {
     this.ready = true;
   }
 
-  /** Fit the whole building for the current aspect ratio (pulls back on portrait screens). */
+  /**
+   * Default view: close to the front facade around the issue pin (about four storeys and five bays
+   * across on a 0.79 aspect screen). Narrower screens move back so the same bays stay in view.
+   * Zooming out with the orbit controls still reveals the whole building.
+   */
   frame() {
-    const vHalf = THREE.MathUtils.degToRad(this.camera.fov / 2);
-    const hHalf = Math.atan(Math.tan(vHalf) * (this.camera.aspect || 1));
-    const dist = (RADIUS * FRAME_FACTOR) / Math.sin(Math.min(vHalf, hHalf));
-    this.controls.target.copy(CENTER);
-    this.camera.position.copy(CENTER).addScaledVector(VIEW_DIR, dist);
+    const aspect = this.camera.aspect || 1;
+    const dist = START_DISTANCE * Math.max(1, START_ASPECT / aspect);
+    const az = THREE.MathUtils.degToRad(START_AZIMUTH);
+    const el = THREE.MathUtils.degToRad(START_ELEVATION);
+    const dir = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
+    this.controls.target.copy(START_TARGET);
+    this.camera.position.copy(START_TARGET).addScaledVector(dir, dist);
     this.controls.update();
     this.refDist = dist;
   }

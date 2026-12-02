@@ -298,9 +298,9 @@ function apply() {
   view.z = Math.min(Math.max(view.z, 0.9), 12);
   view.tx = Math.min(Math.max(view.tx, 60 - W * view.z), view2d.clientWidth - 60);
   view.ty = Math.min(Math.max(view.ty, 60 - H * view.z), view2d.clientHeight - 60);
-  sheet.style.width = `${W}px`;
-  sheet.style.transform = `translate(${view.tx}px, ${view.ty}px) scale(${view.z})`;
-  sheet.style.setProperty("--inv", String(1 / view.z));
+  // Zoom by resizing the sheet (not CSS scale) so the browser re-samples the full-resolution image and stays sharp.
+  sheet.style.width = `${W * view.z}px`;
+  sheet.style.transform = `translate(${view.tx}px, ${view.ty}px)`;
   positionMenus();
 }
 
@@ -399,7 +399,7 @@ function update3dPins() {
 async function ensure3D() {
   if (scene3d) return true;
   try {
-    const mod = await import("./scene3d.js?v=5");
+    const mod = await import("./scene3d.js?v=8");
     Scene3DClass = mod.Scene3D;
     const sc = new Scene3DClass(view3d, update3dPins);
     await sc.load();
