@@ -35,7 +35,7 @@ let Scene3DClass = null;
 function setTheme(t) {
   state.theme = t;
   // Weave CSS variables: LG = gray/light (default :root), DG = gray/dark, DB = blue/dark.
-  for (const el of [pinMenu, lpMenu, markups, subbar]) {
+  for (const el of [pinMenu, lpMenu, markups, subbar, $("#annbar"), $("#dock"), modeSwitch, $("#selectBtn")]) {
     if (t === "lg") { el.removeAttribute("data-color-mode"); el.removeAttribute("data-theme"); }
     else { el.dataset.colorMode = "dark"; if (t === "db") el.dataset.theme = "weave-blue"; else el.removeAttribute("data-theme"); }
   }
@@ -400,7 +400,7 @@ function update3dPins() {
 async function ensure3D() {
   if (scene3d) return true;
   try {
-    const mod = await import("./scene3d.js?v=15");
+    const mod = await import("./scene3d.js?v=17");
     Scene3DClass = mod.Scene3D;
     const sc = new Scene3DClass(view3d, update3dPins);
     await sc.load();
@@ -458,44 +458,65 @@ function closeMarkups() {
 $("#markupsTool").addEventListener("click", openMarkups);
 $("#markupsClose").addEventListener("click", closeMarkups);
 
-/* Shapes sub-toolbar: long-press (or right-click) the shapes tool; sits 4px left of the markups panel */
+/* Sub-toolbars sit 4px left of the markups panel, centred on the button that opens them:
+   the top Markups button opens the markup tools bar (#subbar); the shape tool opens the annotation tools bar (#annbar).
+   A tap toggles; a long press (or right-click) opens too. */
+const modeBtn = $('[data-mode="markups"]', markups);
 const shapeBtn = $('[data-tool="shape"]', markups);
-let suppressShapeClick = false;
-function showSub() {
-  const sr = stage.getBoundingClientRect(), br = shapeBtn.getBoundingClientRect();
-  subbar.classList.add("show");
-  const top = br.top - sr.top + (br.height - subbar.offsetHeight) / 2;
-  subbar.style.top = Math.max(8, Math.min(top, sr.height - subbar.offsetHeight - 8)) + "px";
-  shapeBtn.setAttribute("aria-expanded", "true");
-}
+const BARS = [
+  { bar: subbar, btn: modeBtn },
+  { bar: $("#annbar"), btn: shapeBtn },
+];
 function hideSub() {
-  subbar.classList.remove("show");
-  shapeBtn.removeAttribute("aria-expanded");
+  for (const { bar, btn } of BARS) { bar.classList.remove("show"); btn.removeAttribute("aria-expanded"); }
 }
-{
-  let timer = null, p0 = null;
+function showSub(item) {
+  hideSub();
+  const sr = stage.getBoundingClientRect(), br = item.btn.getBoundingClientRect();
+  item.bar.classList.add("show");
+  const top = br.top - sr.top + (br.height - item.bar.offsetHeight) / 2;
+  item.bar.style.top = Math.max(8, Math.min(top, sr.height - item.bar.offsetHeight - 8)) + "px";
+  item.btn.setAttribute("aria-expanded", "true");
+}
+for (const item of BARS) {
+  let timer = null, p0 = null, swallow = false;
   const cancel = () => { clearTimeout(timer); timer = null; };
-  shapeBtn.addEventListener("pointerdown", (e) => {
+  item.btn.addEventListener("pointerdown", (e) => {
     if (e.button !== 0) return;
     p0 = { x: e.clientX, y: e.clientY };
-    timer = setTimeout(() => { suppressShapeClick = true; showSub(); }, LONG_PRESS_MS);
+    swallow = false;
+    timer = setTimeout(() => { swallow = true; showSub(item); }, LONG_PRESS_MS);
   });
-  shapeBtn.addEventListener("pointermove", (e) => { if (p0 && Math.hypot(e.clientX - p0.x, e.clientY - p0.y) > 8) cancel(); });
-  for (const ev of ["pointerup", "pointercancel", "pointerleave"]) shapeBtn.addEventListener(ev, cancel);
-  shapeBtn.addEventListener("contextmenu", (e) => { e.preventDefault(); cancel(); suppressShapeClick = true; showSub(); });
-  shapeBtn.addEventListener("click", (e) => {
-    if (suppressShapeClick) { suppressShapeClick = false; e.stopImmediatePropagation(); }
+  item.btn.addEventListener("pointermove", (e) => { if (p0 && Math.hypot(e.clientX - p0.x, e.clientY - p0.y) > 8) cancel(); });
+  for (const ev of ["pointerup", "pointercancel", "pointerleave"]) item.btn.addEventListener(ev, cancel);
+  item.btn.addEventListener("contextmenu", (e) => { e.preventDefault(); cancel(); swallow = true; showSub(item); });
+  // A long press has already opened the bar, so swallow the click that follows it.
+  item.btn.addEventListener("click", (e) => {
+    if (swallow) { swallow = false; e.stopImmediatePropagation(); return; }
+    item.bar.classList.contains("show") ? hideSub() : showSub(item);
   }, true);
 }
-subbar.addEventListener("click", (e) => {
-  const b = e.target.closest("[data-sub]");
-  if (!b) return;
-  $$("[data-sub]", subbar).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-  $$("[data-tool][aria-pressed]", markups).forEach((x) => x.setAttribute("aria-pressed", String(x === shapeBtn)));
-  hideSub();
+for (const { bar, btn } of BARS) {
+  bar.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-sub]");
+    if (!b) return;
+    $$("[data-sub]", bar).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    if (btn === shapeBtn) $$("[data-tool][aria-pressed]", markups).forEach((x) => x.setAttribute("aria-pressed", String(x === shapeBtn)));
+    hideSub();
+  });
+}
+stage.addEventListener("pointerdown", (e) => { if (!e.target.closest(".subbar, #markups")) hideSub(); }, true);
+markups.addEventListener("pointerdown", (e) => {
+  const b = e.target.closest("button");
+  if (b && b !== modeBtn && b !== shapeBtn) hideSub();
+}, true);
+
+/* Selection-mode view button (bottom left) */
+$("#selectBtn").addEventListener("click", (e) => {
+  const on = e.currentTarget.getAttribute("aria-pressed") !== "true";
+  e.currentTarget.setAttribute("aria-pressed", String(on));
+  toast(on ? "Selection mode on" : "Selection mode off");
 });
-stage.addEventListener("pointerdown", (e) => { if (!e.target.closest("#subbar, #markups")) hideSub(); }, true);
-markups.addEventListener("pointerdown", (e) => { const b = e.target.closest("[data-tool]"); if (b && b !== shapeBtn) hideSub(); }, true);
 
 const SWATCHES = ["#4d95d0", "#e5534b", "#2fa66a", "#faa21b", "#8a63d2"];
 let swatchIdx = 0;

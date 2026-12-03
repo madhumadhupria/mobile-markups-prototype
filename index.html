@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <meta name="theme-color" content="#1f1f1f">
   <title>Markups mobile prototype</title>
-  <link rel="stylesheet" href="weave-tokens.css?v=15">
-  <link rel="stylesheet" href="app.css?v=15">
+  <link rel="stylesheet" href="weave-tokens.css?v=17">
+  <link rel="stylesheet" href="app.css?v=17">
   <script type="importmap">
   { "imports": {
       "three": "https://unpkg.com/three@0.161.0/build/three.module.js",
@@ -35,6 +35,7 @@
       <section class="view" id="view3d" aria-label="3D building"><div class="pins3d" id="pins3d"></div></section>
 
       <button class="mode-switch" id="modeSwitch" aria-label="Switch to 3D">3D</button>
+      <button class="view-btn" id="selectBtn" aria-label="Selection mode" aria-pressed="false"><span class="ico" style="--src:url(assets/icons/vb-select.svg)"></span></button>
 
       <!-- Pin contextual menu -->
       <div class="menu surface" id="pinMenu" role="menu" aria-label="Issue actions" data-expanded="false">
@@ -47,9 +48,14 @@
         <div class="more-section">
           <hr class="divider">
           <div class="rows">
-            <button class="row" data-act="markups" role="menuitem"><span class="ico sm" style="--src:url(assets/icons/markups-sm.svg)"></span>Markups</button>
-            <button class="row" data-act="duplicate" role="menuitem"><span class="ico sm" style="--src:url(assets/icons/duplicate.svg)"></span>Duplicate</button>
-            <button class="row" data-act="copy" role="menuitem"><span class="ico sm" style="--src:url(assets/icons/copy.svg)"></span>Copy</button>
+            <p class="group-label">Apply to all (8)</p>
+            <button class="row" data-act="duplicate" role="menuitem"><span class="ico" style="--src:url(assets/icons/duplicate.svg)"></span>Duplicate</button>
+            <button class="row" data-act="copy" role="menuitem"><span class="ico" style="--src:url(assets/icons/copy.svg)"></span>Copy</button>
+          </div>
+          <hr class="divider">
+          <div class="rows">
+            <p class="group-label">Issues (6)</p>
+            <button class="row" data-act="markups" role="menuitem"><span class="ico" style="--src:url(assets/icons/markups-sm.svg)"></span>Markups</button>
           </div>
         </div>
       </div>
@@ -57,19 +63,20 @@
       <!-- Long-press menu -->
       <div class="menu lp-menu surface" id="lpMenu" role="menu" aria-label="Sheet actions">
         <div class="rows">
-          <button class="row" data-act="isolate" role="menuitem"><span class="ico sm" style="--src:url(assets/icons/lp-isolate.svg)"></span>Isolate</button>
-          <button class="row" data-act="hide" role="menuitem"><span class="ico sm" style="--src:url(assets/icons/lp-hide.svg)"></span>Hide selected</button>
-          <button class="row" data-act="layers" role="menuitem"><span class="ico sm" style="--src:url(assets/icons/lp-eye.svg)"></span>Show all layers</button>
-          <button class="row" data-act="objects" role="menuitem"><span class="ico sm" style="--src:url(assets/icons/lp-eye.svg)"></span>Show all objects</button>
-          <button class="row" data-act="clear" role="menuitem"><span class="ico sm" style="--src:url(assets/icons/lp-clear.svg)"></span>Clear selection</button>
-          <button class="row" data-act="paste" role="menuitem"><span class="ico sm" style="--src:url(assets/icons/lp-paste.svg)"></span>Paste</button>
+          <button class="row" data-act="isolate" role="menuitem"><span class="ico" style="--src:url(assets/icons/lp-isolate.svg)"></span>Isolate</button>
+          <button class="row" data-act="hide" role="menuitem"><span class="ico" style="--src:url(assets/icons/lp-hide.svg)"></span>Hide selected</button>
+          <button class="row" data-act="layers" role="menuitem"><span class="ico" style="--src:url(assets/icons/lp-eye.svg)"></span>Show all layers</button>
+          <button class="row" data-act="objects" role="menuitem"><span class="ico" style="--src:url(assets/icons/lp-eye.svg)"></span>Show all objects</button>
+          <button class="row" data-act="clear" role="menuitem"><span class="ico" style="--src:url(assets/icons/lp-clear.svg)"></span>Clear selection</button>
+          <button class="row" data-act="paste" role="menuitem"><span class="ico" style="--src:url(assets/icons/lp-paste.svg)"></span>Paste</button>
         </div>
         <hr class="divider">
-        <div class="rows"><button class="row" data-act="properties" role="menuitem"><span class="ico sm" style="--src:url(assets/icons/lp-properties.svg)"></span>Show properties</button></div>
+        <div class="rows"><button class="row" data-act="properties" role="menuitem"><span class="ico" style="--src:url(assets/icons/lp-properties.svg)"></span>Show properties</button></div>
       </div>
 
       <!-- Markups toolbar -->
       <aside class="markups surface" id="markups" role="toolbar" aria-label="Markups" aria-orientation="vertical">
+        <button class="ibtn" data-mode="markups" aria-label="Markup tools" aria-pressed="true" aria-haspopup="true"><span class="ico" style="--src:url(assets/icons/mk-markup.svg)"></span></button>
         <div class="mk-head" aria-hidden="true"><span class="star" style="--src:url(assets/icons/mk-star.svg)"></span><i></i></div>
         <button class="ibtn" data-tool="pencil" aria-label="Pencil" aria-pressed="false"><span class="ico" style="--src:url(assets/icons/mk-pencil.svg)"></span></button>
         <button class="ibtn" data-tool="complete" aria-label="Complete" aria-pressed="false"><span class="ico" style="--src:url(assets/icons/mk-complete.svg)"></span><span class="hold" style="--src:url(assets/icons/mk-hold.svg)"></span></button>
@@ -80,15 +87,23 @@
         <button class="ibtn" data-tool="photo" aria-label="Photo" aria-pressed="false"><span class="ico" style="--src:url(assets/icons/mk-photos.svg)"></span></button>
         <button class="ibtn" data-tool="more" aria-label="More tools" aria-pressed="false"><span class="ico" style="--src:url(assets/icons/mk-more.svg)"></span></button>
         <hr class="hr">
-        <button class="ibtn" data-tool="pointer" aria-label="Select" aria-pressed="true"><span class="ico" style="--src:url(assets/icons/mk-pointer.svg)"></span></button>
+        <button class="ibtn" data-tool="pointer" aria-label="Select" aria-pressed="false"><span class="ico" style="--src:url(assets/icons/mk-pointer.svg)"></span></button>
         <button class="ibtn" data-tool="color" aria-label="Fill colour"><span class="swatch"></span></button>
         <button class="ibtn" data-tool="undo" aria-label="Undo" data-momentary="true"><span class="ico" style="--src:url(assets/icons/mk-undo.svg)"></span></button>
         <hr class="hr">
         <button class="ibtn" id="markupsClose" aria-label="Close markups"><span class="ico" style="--src:url(assets/icons/mk-caret-up.svg)"></span></button>
       </aside>
 
-      <!-- Shapes sub-toolbar (long-press the shapes tool) -->
-      <div class="subbar surface" id="subbar" role="toolbar" aria-label="Shapes" aria-orientation="horizontal">
+      <!-- Annotation tools bar (shape tool) -->
+      <div class="subbar surface" id="annbar" role="toolbar" aria-label="Annotation tools" aria-orientation="horizontal">
+        <button class="ibtn" data-sub="callout" aria-label="Callout" aria-pressed="false"><span class="ico" style="--src:url(assets/icons/mk-callout.svg)"></span></button>
+        <button class="ibtn" data-sub="cloud" aria-label="Cloud" aria-pressed="false"><span class="ico" style="--src:url(assets/icons/an-cloud.svg)"></span></button>
+        <button class="ibtn" data-sub="text" aria-label="Text" aria-pressed="false"><span class="ico" style="--src:url(assets/icons/an-text.svg)"></span></button>
+        <button class="ibtn" data-sub="measure" aria-label="Measure" aria-pressed="false"><span class="ico" style="--src:url(assets/icons/an-measure.svg)"></span></button>
+      </div>
+
+      <!-- Markup tools bar (top button of the markups toolbar) -->
+      <div class="subbar surface" id="subbar" role="toolbar" aria-label="Markup tools" aria-orientation="horizontal">
         <button class="ibtn" data-sub="star" aria-label="Favourite" aria-pressed="false"><span class="ico" style="--src:url(assets/icons/sub-star.svg)"></span></button>
         <hr class="vr">
         <button class="ibtn" data-sub="measure" aria-label="Measure distance" aria-pressed="false"><span class="ico" style="--src:url(assets/icons/sub-measure.svg)"></span></button>
@@ -117,6 +132,6 @@
       <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastUndo" hidden>Undo</button></div>
     </main>
   </div>
-  <script type="module" src="js/main.js?v=15"></script>
+  <script type="module" src="js/main.js?v=17"></script>
 </body>
 </html>
